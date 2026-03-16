@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Study Plan</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f4f0;
+    --bg3: #efede8;
+    --sidebar: #f0ede7;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.20);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --sidebar-w: 196px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #252522;
+      --bg3: #2e2e2b;
+      --sidebar: #212120;
+      --text: #e8e6e0;
+      --text2: #9c9a92;
+      --text3: #6b6a64;
+      --border: rgba(255,255,255,0.08);
+      --border2: rgba(255,255,255,0.16);
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg3);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-height: 100vh;
+    background: var(--sidebar);
+    border-right: 0.5px solid var(--border2);
+    padding: 24px 12px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    position: fixed;
+    top: 0; left: 0;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 0 8px;
+    margin-bottom: 10px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 9px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    user-select: none;
+    transition: background .15s;
+    border: 0.5px solid transparent;
+  }
+  .nav-item:hover { background: var(--bg2); }
+  .nav-item.active {
+    background: var(--bg);
+    border-color: var(--border2);
+  }
+  .nav-icon {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .nav-info { flex: 1; min-width: 0; }
+  .nav-text { font-size: 13px; font-weight: 500; }
+  .nav-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+  .nav-badge {
+    font-size: 10px;
+    color: var(--text3);
+    background: var(--bg2);
+    padding: 2px 6px;
+    border-radius: 99px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .nav-item.active .nav-badge { background: var(--bg3); }
+
+  /* Main */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 2rem 1.5rem;
+  }
+  .section { display: none; max-width: 700px; animation: fadeIn .18s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: var(--text2); margin-bottom: 18px; }
+  .legend { display: flex; gap: 14px; margin-bottom: 18px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  .day-card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 10px;
+  }
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .day-badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 99px;
+    white-space: nowrap;
+    border: 0.5px solid;
+  }
+  .day-title { font-size: 15px; font-weight: 500; }
+  .day-sub { font-size: 12px; color: var(--text2); margin-left: auto; white-space: nowrap; }
+  .toggle-icon { font-size: 12px; color: var(--text3); transition: transform .2s; margin-left: 4px; }
+  .collapsed .toggle-icon { transform: rotate(-90deg); }
+  .collapse-body { margin-top: 12px; }
+  .collapsed .collapse-body { display: none; }
+  .pattern-row { margin-bottom: 12px; }
+  .pattern-name { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .pattern-desc { font-size: 12px; color: var(--text2); margin-bottom: 7px; line-height: 1.5; }
+  .problems { display: flex; flex-wrap: wrap; gap: 6px; }
+  a.prob, span.prob {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 0.5px solid;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: opacity .15s;
+    font-family: var(--font);
+  }
+  a.prob:hover, span.prob:hover { opacity: 0.7; }
+  .easy { background: #EAF3DE; color: #3B6D11; border-color: #97C459; }
+  .med  { background: #FAEEDA; color: #854F0B; border-color: #EF9F27; }
+  .hard { background: #FCEBEB; color: #A32D2D; border-color: #F09595; }
+  .special { background: #EEEDFE; color: #534AB7; border-color: #AFA9EC; }
+  hr.divider { border: none; border-top: 0.5px solid var(--border); margin: 10px 0; }
+  .insight {
+    background: var(--bg2);
+    border-left: 2px solid #7F77DD;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sidebar-label">Study plans</div>
+
+  <div class="nav-item active" onclick="showSection('bs')">
+    <div class="nav-icon" style="background:#E6F1FB;">🔍</div>
+    <div class="nav-info">
+      <div class="nav-text">Binary Search</div>
+      <div class="nav-sub">9 patterns</div>
+    </div>
+    <span class="nav-badge">5d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('ms')">
+    <div class="nav-icon" style="background:#E1F5EE;">⚙️</div>
+    <div class="nav-info">
+      <div class="nav-text">Merge Sort</div>
+      <div class="nav-sub">6 patterns</div>
+    </div>
+    <span class="nav-badge">2d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('dp')">
+    <div class="nav-icon" style="background:#FAEEDA;">🧠</div>
+    <div class="nav-info">
+      <div class="nav-text">Dynamic Prog.</div>
+      <div class="nav-sub">10 patterns</div>
+    </div>
+    <span class="nav-badge">7d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('graph')">
+    <div class="nav-icon" style="background:#FBEAF0;">🕸️</div>
+    <div class="nav-info">
+      <div class="nav-text">Graphs</div>
+      <div class="nav-sub">8 patterns</div>
+    </div>
+    <span class="nav-badge">6d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('greedy')">
+    <div class="nav-icon" style="background:#E1F5EE;">⚡</div>
+    <div class="nav-info">
+      <div class="nav-text">Greedy</div>
+      <div class="nav-sub">7 patterns</div>
+    </div>
+    <span class="nav-badge">4d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('tp')">
+    <div class="nav-icon" style="background:#E6F1FB;">👆</div>
+    <div class="nav-info">
+      <div class="nav-text">Two Pointers</div>
+      <div class="nav-sub">6 patterns</div>
+    </div>
+    <span class="nav-badge">3d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('stack')">
+    <div class="nav-icon" style="background:#FAEEDA;">📚</div>
+    <div class="nav-info">
+      <div class="nav-text">Stack & Queue</div>
+      <div class="nav-sub">5 patterns</div>
+    </div>
+    <span class="nav-badge">3d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('bt')">
+    <div class="nav-icon" style="background:#FCEBEB;">🔁</div>
+    <div class="nav-info">
+      <div class="nav-text">Backtracking</div>
+      <div class="nav-sub">5 patterns</div>
+    </div>
+    <span class="nav-badge">3d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('tree')">
+    <div class="nav-icon" style="background:#E1F5EE;">🌳</div>
+    <div class="nav-info">
+      <div class="nav-text">Trees</div>
+      <div class="nav-sub">7 patterns</div>
+    </div>
+    <span class="nav-badge">4d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('heap')">
+    <div class="nav-icon" style="background:#EEEDFE;">🔺</div>
+    <div class="nav-info">
+      <div class="nav-text">Heap</div>
+      <div class="nav-sub">4 patterns</div>
+    </div>
+    <span class="nav-badge">2d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('ll')">
+    <div class="nav-icon" style="background:#FBEAF0;">🔗</div>
+    <div class="nav-info">
+      <div class="nav-text">Linked Lists</div>
+      <div class="nav-sub">5 patterns</div>
+    </div>
+    <span class="nav-badge">2d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('trie')">
+    <div class="nav-icon" style="background:#E6F1FB;">🔤</div>
+    <div class="nav-info">
+      <div class="nav-text">Tries</div>
+      <div class="nav-sub">3 patterns</div>
+    </div>
+    <span class="nav-badge">2d</span>
+  </div>
+
+  <div class="nav-item" onclick="showSection('bit')">
+    <div class="nav-icon" style="background:#FAEEDA;">⚙️</div>
+    <div class="nav-info">
+      <div class="nav-text">Bit Manipulation</div>
+      <div class="nav-sub">4 patterns</div>
+    </div>
+    <span class="nav-badge">1d</span>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- ══ BINARY SEARCH ══ -->
+  <div class="section active" id="sec-bs">
+    <h1>Binary search — 5 day plan</h1>
+    <p class="subtitle">9 patterns · March 14–19 · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <div class="day-card" id="d1">
+      <div class="day-header" onclick="toggle('d1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1 · Mar 14</span>
+        <span class="day-title">Classic binary search + boundaries</span>
+        <span class="day-sub">Foundation day</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — Vanilla binary search</div>
+          <div class="pattern-desc">The base template. lo/hi/mid, exit conditions. Get this muscle-memory clean.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/binary-search/" target="_blank">704 · Binary Search</a>
+            <a class="prob easy" href="https://leetcode.com/problems/search-insert-position/" target="_blank">35 · Search Insert Position</a>
+            <a class="prob easy" href="https://leetcode.com/problems/first-bad-version/" target="_blank">278 · First Bad Version</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Left/right boundary (first/last occurrence)</div>
+          <div class="pattern-desc">Two templates: find leftmost index where condition is true, and rightmost. Most medium problems reduce to this.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/" target="_blank">34 · First & Last Position</a>
+            <a class="prob med" href="https://leetcode.com/problems/fixed-point/" target="_blank">1064 · Fixed Point</a>
+            <a class="prob easy" href="https://leetcode.com/problems/find-smallest-letter-greater-than-target/" target="_blank">744 · Smallest Letter GT</a>
+          </div>
+        </div>
+        <div class="insight">Key insight: always ask — am I searching for an exact value, or a boundary? The template differs. Nail lo=mid+1 vs hi=mid.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="d2">
+      <div class="day-header" onclick="toggle('d2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2 · Mar 15</span>
+        <span class="day-title">Rotated arrays + mountain arrays</span>
+        <span class="day-sub">High interview frequency</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — Rotated sorted array</div>
+          <div class="pattern-desc">Key idea: at least one half is always sorted. Identify which half, then decide where target lies.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/search-in-rotated-sorted-array/" target="_blank">33 · Search Rotated</a>
+            <a class="prob med" href="https://leetcode.com/problems/search-in-rotated-sorted-array-ii/" target="_blank">81 · Rotated w/ Dupes</a>
+            <a class="prob med" href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" target="_blank">153 · Find Min Rotated</a>
+            <a class="prob hard" href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/" target="_blank">154 · Find Min w/ Dupes</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Mountain / bitonic array</div>
+          <div class="pattern-desc">Find the peak, then binary search on one side. Same "which half" logic.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/peak-index-in-a-mountain-array/" target="_blank">852 · Peak Index</a>
+            <a class="prob med" href="https://leetcode.com/problems/find-peak-element/" target="_blank">162 · Find Peak Element</a>
+            <a class="prob hard" href="https://leetcode.com/problems/find-in-mountain-array/" target="_blank">1095 · Find in Mountain</a>
+          </div>
+        </div>
+        <div class="insight">Both patterns share one idea: in a non-uniform array, binary search still works if you can determine a monotonic sub-region.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="d3">
+      <div class="day-header" onclick="toggle('d3')">
+        <span class="day-badge" style="background:#EEEDFE;color:#534AB7;border-color:#AFA9EC">Day 3 · Mar 16</span>
+        <span class="day-title">Binary search on answer (the real power)</span>
+        <span class="day-sub">Most underrated pattern</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 5 — BS on answer space</div>
+          <div class="pattern-desc">The array isn't sorted — but the answer range is. Binary search on possible answer values, validate with a check function.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/koko-eating-bananas/" target="_blank">875 · Koko Eating Bananas</a>
+            <a class="prob med" href="https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/" target="_blank">1011 · Ship Packages</a>
+            <a class="prob med" href="https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/" target="_blank">1283 · Smallest Divisor</a>
+            <a class="prob hard" href="https://leetcode.com/problems/split-array-largest-sum/" target="_blank">410 · Split Array Largest Sum</a>
+            <a class="prob hard" href="https://leetcode.com/problems/minimize-max-distance-to-gas-station/" target="_blank">774 · Gas Station Distance</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 6 — BS on matrix / 2D</div>
+          <div class="pattern-desc">Treat a sorted matrix as a flattened 1D array. mid/rows/cols arithmetic.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/search-a-2d-matrix/" target="_blank">74 · Search 2D Matrix</a>
+            <a class="prob med" href="https://leetcode.com/problems/search-a-2d-matrix-ii/" target="_blank">240 · Search 2D Matrix II</a>
+          </div>
+        </div>
+        <div class="insight">Template: lo=min_answer, hi=max_answer, check(mid) returns bool. Always ask: is check() monotone? If yes, BS applies.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="d4">
+      <div class="day-header" onclick="toggle('d4')">
+        <span class="day-badge" style="background:#FAECE7;color:#993C1D;border-color:#F0997B">Day 4 · Mar 17</span>
+        <span class="day-title">Kth element + median + advanced</span>
+        <span class="day-sub">Hard territory</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 7 — Kth smallest / largest via BS</div>
+          <div class="pattern-desc">Binary search on the value, count how many elements ≤ mid. Classic in sorted matrix and multiplication table problems.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/" target="_blank">378 · Kth Smallest Matrix</a>
+            <a class="prob hard" href="https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/" target="_blank">668 · Kth in Mult Table</a>
+            <a class="prob hard" href="https://leetcode.com/problems/find-k-th-smallest-pair-distance/" target="_blank">719 · Kth Pair Distance</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 8 — Median of two sorted arrays</div>
+          <div class="pattern-desc">The canonical hard BS problem. Binary search on partition, O(log(min(m,n))). Must know this cold for FAANG.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/median-of-two-sorted-arrays/" target="_blank">4 · Median of Two Arrays</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 9 — Sqrt / math BS</div>
+          <div class="pattern-desc">Binary search over integer answer with a math check function.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/sqrtx/" target="_blank">69 · Sqrt(x)</a>
+            <a class="prob med" href="https://leetcode.com/problems/valid-perfect-square/" target="_blank">367 · Valid Perfect Square</a>
+            <a class="prob med" href="https://leetcode.com/problems/missing-element-in-sorted-array/" target="_blank">1060 · Missing Element</a>
+          </div>
+        </div>
+        <div class="insight">On day 4 fatigue is real. Prioritize 378 and 4 — they cover the deepest conceptual ground. The rest are bonuses.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="d5">
+      <div class="day-header" onclick="toggle('d5')">
+        <span class="day-badge" style="background:#FBEAF0;color:#993556;border-color:#ED93B1">Day 5 · Mar 18–19</span>
+        <span class="day-title">Mixed revision + timed mock</span>
+        <span class="day-sub">Lock it in</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Priority revisit list</div>
+          <div class="pattern-desc">Redo problems you got wrong or felt shaky on. No notes, timed at 25 min each.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problem-list/binary-search/" target="_blank">LeetCode BS problem list</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">The 3 templates to have cold</div>
+          <div class="pattern-desc">Write these from memory on paper before your interview day: exact search (l&lt;=r), left boundary (l&lt;r, round down), right boundary (l&lt;r, round up).</div>
+        </div>
+        <div class="insight">By March 19: you should be able to look at any BS problem and instantly name which of the 9 patterns it is. That classification reflex is the win.</div>
+      </div>
+    </div>
+  </div><!-- /sec-bs -->
+
+
+  <!-- ══ MERGE SORT ══ -->
+  <div class="section" id="sec-ms">
+    <h1>Merge sort — 2 day plan</h1>
+    <p class="subtitle">6 patterns · March 17–18 · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <div class="day-card" id="ms1">
+      <div class="day-header" onclick="toggle('ms1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1 · Mar 17</span>
+        <span class="day-title">Classic merge sort + count inversions</span>
+        <span class="day-sub">Foundation day</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — Vanilla merge sort</div>
+          <div class="pattern-desc">The base template. Divide array in half, recursively sort, merge two sorted halves. Get the merge() helper muscle-memory clean — it's reused in every other pattern.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/sort-an-array/" target="_blank">912 · Sort an Array</a>
+            <a class="prob easy" href="https://leetcode.com/problems/merge-sorted-array/" target="_blank">88 · Merge Sorted Array</a>
+            <a class="prob med" href="https://leetcode.com/problems/sort-list/" target="_blank">148 · Sort List (linked list)</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Count inversions</div>
+          <div class="pattern-desc">During the merge step, whenever a right-half element is placed before a left-half element, it contributes (mid - left_ptr + 1) inversions. Classic divide-and-conquer counting trick.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/count-of-smaller-numbers-after-self/" target="_blank">315 · Count of Smaller Numbers After Self</a>
+            <a class="prob hard" href="https://leetcode.com/problems/reverse-pairs/" target="_blank">493 · Reverse Pairs</a>
+            <a class="prob hard" href="https://leetcode.com/problems/count-of-range-sum/" target="_blank">327 · Count of Range Sum</a>
+          </div>
+        </div>
+        <div class="insight">Key insight: merge sort's power isn't just sorting — it's that the merge step gives you a natural window to count cross-half relationships in O(n log n) instead of O(n²).</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="ms2">
+      <div class="day-header" onclick="toggle('ms2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2 · Mar 18</span>
+        <span class="day-title">K-way merge + divide-and-conquer applications</span>
+        <span class="day-sub">High interview frequency</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — K-way merge (heap-assisted)</div>
+          <div class="pattern-desc">Generalise 2-way merge to K sorted lists/arrays. Use a min-heap of size K — always extract the global minimum. O(N log K) total. This pattern recurs constantly in stream and external-sort problems.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank">23 · Merge K Sorted Lists</a>
+            <a class="prob med" href="https://leetcode.com/problems/find-k-pairs-with-smallest-sums/" target="_blank">373 · K Pairs Smallest Sums</a>
+            <a class="prob hard" href="https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/" target="_blank">632 · Smallest Range from K Lists</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Divide & conquer on arrays (not sorting)</div>
+          <div class="pattern-desc">Split the problem at mid, solve left and right independently, combine results. Maximum subarray is the canonical example — the cross-mid case is a merge-like combination step.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/maximum-subarray/" target="_blank">53 · Maximum Subarray</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximum-sum-of-3-non-overlapping-subarrays/" target="_blank">689 · Max Sum 3 Non-Overlapping</a>
+            <a class="prob hard" href="https://leetcode.com/problems/the-skyline-problem/" target="_blank">218 · The Skyline Problem</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 5 — External sort / large-data merge</div>
+          <div class="pattern-desc">Conceptual pattern tested in system design + coding hybrids. Chunk → sort chunks → k-way merge. Understand why merge sort is cache-friendly and used in databases.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/merge-intervals/" target="_blank">56 · Merge Intervals</a>
+            <a class="prob med" href="https://leetcode.com/problems/insert-interval/" target="_blank">57 · Insert Interval</a>
+            <span class="prob special">Interview Q: design external sort for 10GB file</span>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 6 — Merge sort tree / offline queries</div>
+          <div class="pattern-desc">Advanced: build a segment tree where each node holds a sorted array (merge sort tree). Enables O(log² n) range frequency / order-statistic queries. Comes up in competitive programming and senior-level interviews.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/count-of-range-sum/" target="_blank">327 · Count of Range Sum</a>
+            <a class="prob hard" href="https://leetcode.com/problems/range-sum-query-mutable/" target="_blank">307 · Range Sum Query (BIT variant)</a>
+            <span class="prob special">GFG: Merge Sort Tree queries</span>
+          </div>
+        </div>
+        <div class="insight">By end of Day 2: you should be able to identify when a naive O(n²) counting/merging problem can be dropped to O(n log n) using the merge step. That instinct is the interview win for merge sort.</div>
+      </div>
+    </div>
+  </div><!-- /sec-ms -->
+
+
+  <!-- ══ DYNAMIC PROGRAMMING ══ -->
+  <div class="section" id="sec-dp">
+    <h1>Dynamic programming — 7 day plan</h1>
+    <p class="subtitle">10 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <!-- DP DAY 1 -->
+    <div class="day-card" id="dp1">
+      <div class="day-header" onclick="toggle('dp1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1</span>
+        <span class="day-title">1D DP — linear sequences</span>
+        <span class="day-sub">Foundation day</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — Linear DP (dp[i] from dp[i-1] or dp[i-k])</div>
+          <div class="pattern-desc">The entry point. dp[i] represents the answer for the first i elements. Transition looks back a fixed number of steps. Covers climbing stairs, house robber, and their variants. Nail the recurrence + base case ritual here — it's the same skeleton for everything that follows.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/climbing-stairs/" target="_blank">70 · Climbing Stairs</a>
+            <a class="prob med" href="https://leetcode.com/problems/house-robber/" target="_blank">198 · House Robber</a>
+            <a class="prob med" href="https://leetcode.com/problems/house-robber-ii/" target="_blank">213 · House Robber II</a>
+            <a class="prob med" href="https://leetcode.com/problems/min-cost-climbing-stairs/" target="_blank">746 · Min Cost Climbing</a>
+            <a class="prob med" href="https://leetcode.com/problems/decode-ways/" target="_blank">91 · Decode Ways</a>
+            <a class="prob med" href="https://leetcode.com/problems/jump-game/" target="_blank">55 · Jump Game</a>
+            <a class="prob med" href="https://leetcode.com/problems/jump-game-ii/" target="_blank">45 · Jump Game II</a>
+          </div>
+        </div>
+        <div class="insight">Key insight: draw the recurrence tree first, identify overlapping subproblems, then flatten to a loop. If you can't write dp[i] = f(dp[i-1], ...) in one line, you haven't found the right state yet.</div>
+      </div>
+    </div>
+
+    <!-- DP DAY 2 -->
+    <div class="day-card" id="dp2">
+      <div class="day-header" onclick="toggle('dp2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2</span>
+        <span class="day-title">Kadane variants — subarray / subseq optimums</span>
+        <span class="day-sub">High interview frequency</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Maximum subarray (Kadane & variants)</div>
+          <div class="pattern-desc">dp[i] = max subarray ending exactly at i. Classic Kadane is O(n). Variants extend to products, circular arrays, and k-partitions. Every variant tweaks what "ending at i" tracks.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/maximum-subarray/" target="_blank">53 · Maximum Subarray</a>
+            <a class="prob med" href="https://leetcode.com/problems/maximum-product-subarray/" target="_blank">152 · Maximum Product Subarray</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximum-sum-circular-subarray/" target="_blank">918 · Circular Subarray</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximum-subarray-min-product/" target="_blank">1856 · Min-Product Subarray</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — LIS (Longest Increasing Subsequence)</div>
+          <div class="pattern-desc">dp[i] = length of LIS ending at index i. O(n²) DP is the interview bar; O(n log n) patience sorting is the follow-up flex. Subsequence ≠ subarray — elements don't need to be contiguous.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/longest-increasing-subsequence/" target="_blank">300 · LIS</a>
+            <a class="prob med" href="https://leetcode.com/problems/number-of-longest-increasing-subsequence/" target="_blank">673 · Number of LIS</a>
+            <a class="prob hard" href="https://leetcode.com/problems/russian-doll-envelopes/" target="_blank">354 · Russian Doll Envelopes</a>
+            <a class="prob med" href="https://leetcode.com/problems/longest-bitonic-subsequence/" target="_blank">Longest Bitonic Subseq (GFG)</a>
+          </div>
+        </div>
+        <div class="insight">LIS is the gateway to 2D DP — once you see dp[i] depends on all dp[j] where j &lt; i, you're ready for the grid patterns on Day 3.</div>
+      </div>
+    </div>
+
+    <!-- DP DAY 3 -->
+    <div class="day-card" id="dp3">
+      <div class="day-header" onclick="toggle('dp3')">
+        <span class="day-badge" style="background:#EEEDFE;color:#534AB7;border-color:#AFA9EC">Day 3</span>
+        <span class="day-title">2D DP — strings & grids</span>
+        <span class="day-sub">Most common medium/hard type</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — LCS / Edit Distance (two-string DP)</div>
+          <div class="pattern-desc">dp[i][j] is defined on prefixes of two strings. Transition considers match (diagonal) vs mismatch (up/left). LCS, Edit Distance, and Shortest Common Supersequence all live here. Draw the 2D table for every new problem until the transitions feel automatic.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/longest-common-subsequence/" target="_blank">1143 · LCS</a>
+            <a class="prob hard" href="https://leetcode.com/problems/edit-distance/" target="_blank">72 · Edit Distance</a>
+            <a class="prob med" href="https://leetcode.com/problems/shortest-common-supersequence/" target="_blank">1092 · Shortest Common Superseq</a>
+            <a class="prob med" href="https://leetcode.com/problems/uncrossed-lines/" target="_blank">1035 · Uncrossed Lines</a>
+            <a class="prob hard" href="https://leetcode.com/problems/distinct-subsequences/" target="_blank">115 · Distinct Subsequences</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 5 — Grid DP (paths & obstacles)</div>
+          <div class="pattern-desc">dp[r][c] = answer for reaching cell (r,c). Moves are typically right/down. Variants add obstacles, variable costs, or multiple trips. Space can be reduced to O(n) with rolling array.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/unique-paths/" target="_blank">62 · Unique Paths</a>
+            <a class="prob med" href="https://leetcode.com/problems/unique-paths-ii/" target="_blank">63 · Unique Paths II</a>
+            <a class="prob med" href="https://leetcode.com/problems/minimum-path-sum/" target="_blank">64 · Minimum Path Sum</a>
+            <a class="prob hard" href="https://leetcode.com/problems/dungeon-game/" target="_blank">174 · Dungeon Game</a>
+            <a class="prob hard" href="https://leetcode.com/problems/cherry-pickup/" target="_blank">741 · Cherry Pickup</a>
+          </div>
+        </div>
+        <div class="insight">Two-string DP and grid DP are structurally identical — both fill a 2D table left-to-right, top-to-bottom. Master one, you understand both.</div>
+      </div>
+    </div>
+
+    <!-- DP DAY 4 -->
+    <div class="day-card" id="dp4">
+      <div class="day-header" onclick="toggle('dp4')">
+        <span class="day-badge" style="background:#FAECE7;color:#993C1D;border-color:#F0997B">Day 4</span>
+        <span class="day-title">Knapsack family</span>
+        <span class="day-sub">Essential for product interviews</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 6 — 0/1 Knapsack + subset sum</div>
+          <div class="pattern-desc">Each item can be taken at most once. dp[i][w] = best value using first i items with capacity w. Subset sum, partition equal subset, and target sum are all disguised 0/1 knapsacks. Key optimization: 1D dp array iterated in reverse.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/partition-equal-subset-sum/" target="_blank">416 · Partition Equal Subset</a>
+            <a class="prob med" href="https://leetcode.com/problems/target-sum/" target="_blank">494 · Target Sum</a>
+            <a class="prob med" href="https://leetcode.com/problems/last-stone-weight-ii/" target="_blank">1049 · Last Stone Weight II</a>
+            <a class="prob hard" href="https://leetcode.com/problems/ones-and-zeroes/" target="_blank">474 · Ones and Zeroes</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 7 — Unbounded knapsack & coin change</div>
+          <div class="pattern-desc">Items can be reused unlimited times. dp iterated forward (unlike 0/1). Coin change is the canonical example. Rod cutting and integer break are structural twins.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/coin-change/" target="_blank">322 · Coin Change</a>
+            <a class="prob med" href="https://leetcode.com/problems/coin-change-ii/" target="_blank">518 · Coin Change II</a>
+            <a class="prob med" href="https://leetcode.com/problems/integer-break/" target="_blank">343 · Integer Break</a>
+            <a class="prob med" href="https://leetcode.com/problems/perfect-squares/" target="_blank">279 · Perfect Squares</a>
+            <a class="prob med" href="https://leetcode.com/problems/combination-sum-iv/" target="_blank">377 · Combination Sum IV</a>
+          </div>
+        </div>
+        <div class="insight">The only difference between 0/1 and unbounded knapsack is loop direction. Forward = reuse allowed. Backward = each item once. Burn this into memory.</div>
+      </div>
+    </div>
+
+    <!-- DP DAY 5 -->
+    <div class="day-card" id="dp5">
+      <div class="day-header" onclick="toggle('dp5')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 5</span>
+        <span class="day-title">Interval DP + palindromes</span>
+        <span class="day-sub">Harder pattern, high signal</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 8 — Interval DP (dp[i][j] on subarrays)</div>
+          <div class="pattern-desc">dp[i][j] = answer for the subarray/substring from i to j. Fill by increasing length. A pivot k splits [i,j] into [i,k] and [k+1,j]. Classic for matrix chain multiplication, burst balloons, and stone merge. O(n³) typical — flag for interviewers upfront.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/burst-balloons/" target="_blank">312 · Burst Balloons</a>
+            <a class="prob hard" href="https://leetcode.com/problems/strange-printer/" target="_blank">664 · Strange Printer</a>
+            <a class="prob hard" href="https://leetcode.com/problems/minimum-cost-to-merge-stones/" target="_blank">1000 · Merge Stones</a>
+            <a class="prob med" href="https://leetcode.com/problems/predict-the-winner/" target="_blank">486 · Predict the Winner</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 9 — Palindrome DP</div>
+          <div class="pattern-desc">Expand-around-center for detection; interval DP for counting/partitioning. LPS (Longest Palindromic Subsequence) = LCS(s, reverse(s)). Palindrome partitioning combines interval DP with linear DP.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/longest-palindromic-substring/" target="_blank">5 · Longest Palindromic Substr</a>
+            <a class="prob med" href="https://leetcode.com/problems/longest-palindromic-subsequence/" target="_blank">516 · Longest Palindromic Subseq</a>
+            <a class="prob hard" href="https://leetcode.com/problems/palindrome-partitioning-ii/" target="_blank">132 · Palindrome Partitioning II</a>
+            <a class="prob hard" href="https://leetcode.com/problems/minimum-insertion-steps-to-make-a-string-palindrome/" target="_blank">1312 · Min Insertions Palindrome</a>
+          </div>
+        </div>
+        <div class="insight">Interval DP is the hardest pattern to spot. Hint: if the problem asks about an optimal way to merge, split, or evaluate a sequence and order of operations matters — it's interval DP.</div>
+      </div>
+    </div>
+
+    <!-- DP DAY 6 -->
+    <div class="day-card" id="dp6">
+      <div class="day-header" onclick="toggle('dp6')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 6</span>
+        <span class="day-title">DP on trees + bitmask DP</span>
+        <span class="day-sub">Senior-level territory</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 10a — Tree DP (rerooting / subtree states)</div>
+          <div class="pattern-desc">dp defined on subtrees; computed via post-order DFS. Each node aggregates answers from children. House Robber III is the entry point. Diameter and max-path-sum require tracking two return values per node.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/house-robber-iii/" target="_blank">337 · House Robber III</a>
+            <a class="prob med" href="https://leetcode.com/problems/diameter-of-binary-tree/" target="_blank">543 · Diameter of Binary Tree</a>
+            <a class="prob hard" href="https://leetcode.com/problems/binary-tree-maximum-path-sum/" target="_blank">124 · Binary Tree Max Path Sum</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximum-sum-bst-in-binary-tree/" target="_blank">1373 · Max Sum BST</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 10b — Bitmask DP (subset enumeration)</div>
+          <div class="pattern-desc">State includes a bitmask representing which elements have been used. dp[mask] or dp[mask][i]. Fits when n ≤ 20. TSP and assignment problems are canonical. Enumerate submasks in O(3ⁿ) when needed.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/shortest-path-visiting-all-nodes/" target="_blank">847 · Shortest Path All Nodes</a>
+            <a class="prob hard" href="https://leetcode.com/problems/find-the-shortest-superstring/" target="_blank">943 · Shortest Superstring</a>
+            <a class="prob hard" href="https://leetcode.com/problems/number-of-ways-to-wear-different-hats-to-each-other/" target="_blank">1434 · Wear Different Hats</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximize-score-after-n-operations/" target="_blank">1799 · Maximize Score N Ops</a>
+          </div>
+        </div>
+        <div class="insight">Bitmask DP is the last resort before brute force. If n ≤ 20 and you see "visit all" or "assign each", reach for it. State space is 2ⁿ × n — flag this complexity to your interviewer upfront.</div>
+      </div>
+    </div>
+
+    <!-- DP DAY 7 -->
+    <div class="day-card" id="dp7">
+      <div class="day-header" onclick="toggle('dp7')">
+        <span class="day-badge" style="background:#FBEAF0;color:#993556;border-color:#ED93B1">Day 7</span>
+        <span class="day-title">State machine DP + revision</span>
+        <span class="day-sub">Lock it in</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">State machine DP (finite states per step)</div>
+          <div class="pattern-desc">Model the problem as transitions between explicit states (e.g., holding/not holding stock, cooldown, at most k transactions). Each dp state is (day, machine_state). Stock problems are the canonical interview set — know all 6 variants cold.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank">121 · Stock I (one tx)</a>
+            <a class="prob med" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/" target="_blank">122 · Stock II (unlimited)</a>
+            <a class="prob hard" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iii/" target="_blank">123 · Stock III (at most 2)</a>
+            <a class="prob hard" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-iv/" target="_blank">188 · Stock IV (at most k)</a>
+            <a class="prob med" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-cooldown/" target="_blank">309 · Stock + Cooldown</a>
+            <a class="prob med" href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock-with-transaction-fee/" target="_blank">714 · Stock + Fee</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Revision: the pattern identification drill</div>
+          <div class="pattern-desc">Pick 2 random DP problems per pattern from above. No notes. Within 2 min of reading, name the pattern and write the state definition. That's the interview reflex you're building.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problem-list/dynamic-programming/" target="_blank">LeetCode DP problem list</a>
+            <span class="prob special">NeetCode DP roadmap (youtube)</span>
+          </div>
+        </div>
+        <div class="insight">By Day 7: given any DP problem, you should be able to (1) name the pattern in &lt;60s, (2) write the state definition, (3) write the recurrence. Pattern recognition → state definition → transition. In that order, every time.</div>
+      </div>
+    </div>
+
+  </div><!-- /sec-dp -->
+
+
+  <!-- ══ GRAPHS ══ -->
+  <div class="section" id="sec-graph">
+    <h1>Graphs — 6 day plan</h1>
+    <p class="subtitle">8 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <!-- GRAPH DAY 1 -->
+    <div class="day-card" id="g1">
+      <div class="day-header" onclick="toggle('g1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1</span>
+        <span class="day-title">BFS + DFS foundations</span>
+        <span class="day-sub">Everything builds on this</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — BFS / DFS on adjacency list & matrix</div>
+          <div class="pattern-desc">The base template for both. BFS uses a queue and gives shortest path in unweighted graphs. DFS uses a stack (or recursion) and is simpler for reachability. Build both from scratch until they're automatic — every other pattern is a modification of one of these two.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/number-of-islands/" target="_blank">200 · Number of Islands</a>
+            <a class="prob med" href="https://leetcode.com/problems/flood-fill/" target="_blank">733 · Flood Fill</a>
+            <a class="prob med" href="https://leetcode.com/problems/max-area-of-island/" target="_blank">695 · Max Area of Island</a>
+            <a class="prob med" href="https://leetcode.com/problems/clone-graph/" target="_blank">133 · Clone Graph</a>
+            <a class="prob med" href="https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/" target="_blank">323 · Connected Components</a>
+            <a class="prob med" href="https://leetcode.com/problems/rotting-oranges/" target="_blank">994 · Rotting Oranges</a>
+            <a class="prob med" href="https://leetcode.com/problems/01-matrix/" target="_blank">542 · 01 Matrix</a>
+          </div>
+        </div>
+        <div class="insight">Key insight: multi-source BFS (start queue with multiple nodes simultaneously) solves problems like Rotting Oranges and 01 Matrix in one pass. It's one of the most underrated tricks in graph interviews.</div>
+      </div>
+    </div>
+
+    <!-- GRAPH DAY 2 -->
+    <div class="day-card" id="g2">
+      <div class="day-header" onclick="toggle('g2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2</span>
+        <span class="day-title">Topological sort + cycle detection</span>
+        <span class="day-sub">High interview frequency</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Topological sort (Kahn's + DFS)</div>
+          <div class="pattern-desc">Kahn's BFS-based approach: track in-degrees, repeatedly remove nodes with in-degree 0. DFS-based: post-order traversal, push to stack on exit. If you can't process all nodes → cycle exists. Course Schedule is the canonical interview problem for this.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/course-schedule/" target="_blank">207 · Course Schedule</a>
+            <a class="prob med" href="https://leetcode.com/problems/course-schedule-ii/" target="_blank">210 · Course Schedule II</a>
+            <a class="prob hard" href="https://leetcode.com/problems/alien-dictionary/" target="_blank">269 · Alien Dictionary</a>
+            <a class="prob med" href="https://leetcode.com/problems/find-eventual-safe-states/" target="_blank">802 · Eventual Safe States</a>
+            <a class="prob hard" href="https://leetcode.com/problems/sequence-reconstruction/" target="_blank">444 · Sequence Reconstruction</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — Cycle detection (directed + undirected)</div>
+          <div class="pattern-desc">Directed: DFS with 3-color marking (white/grey/black) or Kahn's leftover nodes. Undirected: DFS with parent tracking, or DSU. These are different problems with different approaches — know both.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/graph-valid-tree/" target="_blank">261 · Graph Valid Tree</a>
+            <a class="prob med" href="https://leetcode.com/problems/redundant-connection/" target="_blank">684 · Redundant Connection</a>
+            <a class="prob hard" href="https://leetcode.com/problems/redundant-connection-ii/" target="_blank">685 · Redundant Connection II</a>
+          </div>
+        </div>
+        <div class="insight">Topological sort + cycle detection are two sides of the same coin. If topo sort completes (all nodes processed), no cycle. If nodes remain, a cycle exists. You get both for the price of one implementation.</div>
+      </div>
+    </div>
+
+    <!-- GRAPH DAY 3 -->
+    <div class="day-card" id="g3">
+      <div class="day-header" onclick="toggle('g3')">
+        <span class="day-badge" style="background:#EEEDFE;color:#534AB7;border-color:#AFA9EC">Day 3</span>
+        <span class="day-title">Union-Find (DSU)</span>
+        <span class="day-sub">Deceptively powerful</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Union-Find with path compression + rank</div>
+          <div class="pattern-desc">Two operations: find(x) with path compression, union(x,y) by rank. Near O(1) amortized per operation. Solves connected components, cycle detection in undirected graphs, and dynamic connectivity. Build the template once — it's copy-paste for every problem in this pattern.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/number-of-provinces/" target="_blank">547 · Number of Provinces</a>
+            <a class="prob med" href="https://leetcode.com/problems/accounts-merge/" target="_blank">721 · Accounts Merge</a>
+            <a class="prob hard" href="https://leetcode.com/problems/number-of-islands-ii/" target="_blank">305 · Number of Islands II</a>
+            <a class="prob med" href="https://leetcode.com/problems/most-stones-removed-with-same-row-or-column/" target="_blank">947 · Most Stones Removed</a>
+            <a class="prob hard" href="https://leetcode.com/problems/smallest-string-with-swaps/" target="_blank">1202 · Smallest String Swaps</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 5 — Minimum Spanning Tree (Kruskal's)</div>
+          <div class="pattern-desc">Sort edges by weight, greedily add edge if it doesn't form a cycle (DSU check). Kruskal's is just DSU + sorting — you get it nearly free. Prim's is the BFS/heap alternative; good to know but Kruskal's is cleaner to code under pressure.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/min-cost-to-connect-all-points/" target="_blank">1584 · Min Cost Connect Points</a>
+            <a class="prob hard" href="https://leetcode.com/problems/optimize-water-distribution-in-a-village/" target="_blank">1168 · Optimize Water Distribution</a>
+            <a class="prob hard" href="https://leetcode.com/problems/find-critical-and-pseudo-critical-edges-in-minimum-spanning-tree/" target="_blank">1489 · Critical MST Edges</a>
+          </div>
+        </div>
+        <div class="insight">DSU is the most reusable data structure in graph problems. If you see "connect", "group", "merge", or "same component" — DSU is almost certainly the clean solution.</div>
+      </div>
+    </div>
+
+    <!-- GRAPH DAY 4 -->
+    <div class="day-card" id="g4">
+      <div class="day-header" onclick="toggle('g4')">
+        <span class="day-badge" style="background:#FAECE7;color:#993C1D;border-color:#F0997B">Day 4</span>
+        <span class="day-title">Shortest paths</span>
+        <span class="day-sub">Hard territory starts here</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 6 — Dijkstra (weighted single-source)</div>
+          <div class="pattern-desc">Min-heap + greedy relaxation. O((V+E) log V). Only works with non-negative weights. The heap stores (cost, node) — always process the minimum cost node next. Network Delay Time is the purest Dijkstra problem on LeetCode.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/network-delay-time/" target="_blank">743 · Network Delay Time</a>
+            <a class="prob med" href="https://leetcode.com/problems/path-with-minimum-effort/" target="_blank">1631 · Path with Min Effort</a>
+            <a class="prob hard" href="https://leetcode.com/problems/cheapest-flights-within-k-stops/" target="_blank">787 · Cheapest Flights K Stops</a>
+            <a class="prob hard" href="https://leetcode.com/problems/find-the-city-with-the-smallest-number-of-neighbors/" target="_blank">1334 · City Fewest Neighbors</a>
+            <a class="prob hard" href="https://leetcode.com/problems/path-with-maximum-probability/" target="_blank">1514 · Max Probability Path</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Bellman-Ford + BFS for unweighted</div>
+          <div class="pattern-desc">Bellman-Ford: relax all edges V-1 times. O(VE). Handles negative weights; detects negative cycles. For unweighted graphs, plain BFS gives shortest path in O(V+E) — don't reach for Dijkstra when edges are unweighted. Know when each applies.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/word-ladder/" target="_blank">127 · Word Ladder</a>
+            <a class="prob hard" href="https://leetcode.com/problems/word-ladder-ii/" target="_blank">126 · Word Ladder II</a>
+            <a class="prob med" href="https://leetcode.com/problems/snakes-and-ladders/" target="_blank">909 · Snakes and Ladders</a>
+          </div>
+        </div>
+        <div class="insight">Interview shortcut: if weights are all 1 → BFS. If non-negative weights → Dijkstra. If negative weights or "at most k steps" constraint → Bellman-Ford. Pick by constraint, not habit.</div>
+      </div>
+    </div>
+
+    <!-- GRAPH DAY 5 -->
+    <div class="day-card" id="g5">
+      <div class="day-header" onclick="toggle('g5')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 5</span>
+        <span class="day-title">Bipartite + advanced graph problems</span>
+        <span class="day-sub">Mixed bag of high-frequency patterns</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 7 — Bipartite graph check (2-coloring)</div>
+          <div class="pattern-desc">BFS or DFS — assign alternating colors to nodes. If a neighbor has the same color as the current node, not bipartite. Equivalent to: does an odd-length cycle exist? Comes up more than you'd expect in disguised forms (e.g. "can we divide into two groups with no internal conflict").</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/is-graph-bipartite/" target="_blank">785 · Is Graph Bipartite?</a>
+            <a class="prob med" href="https://leetcode.com/problems/possible-bipartition/" target="_blank">886 · Possible Bipartition</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Graph + DP / BFS with state</div>
+          <div class="pattern-desc">BFS/DFS where the state is more than just the node — e.g. (node, steps_remaining), (node, keys_collected), (node, visited_bitmask). These are the hardest interview graph problems and require combining two patterns cleanly.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/keys-and-rooms/" target="_blank">841 · Keys and Rooms</a>
+            <a class="prob hard" href="https://leetcode.com/problems/jump-game-iii/" target="_blank">1306 · Jump Game III</a>
+            <a class="prob hard" href="https://leetcode.com/problems/cut-off-trees-for-golf-event/" target="_blank">675 · Cut Off Trees</a>
+            <a class="prob hard" href="https://leetcode.com/problems/shortest-path-in-a-grid-with-obstacles-elimination/" target="_blank">1293 · Shortest Path with Obstacle Elim</a>
+          </div>
+        </div>
+        <div class="insight">State-augmented BFS is the graph equivalent of DP — you're memoizing (node, extra_state) pairs. If plain BFS isn't working, ask: what extra state do I need to track per node?</div>
+      </div>
+    </div>
+
+    <!-- GRAPH DAY 6 -->
+    <div class="day-card" id="g6">
+      <div class="day-header" onclick="toggle('g6')">
+        <span class="day-badge" style="background:#FBEAF0;color:#993556;border-color:#ED93B1">Day 6</span>
+        <span class="day-title">SCC + bridges/articulation points + revision</span>
+        <span class="day-sub">Senior bar — Microsoft relevant</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 8 — Strongly Connected Components (Tarjan's / Kosaraju's)</div>
+          <div class="pattern-desc">Tarjan's: single DFS pass, tracks discovery time and low-link values, uses a stack. Kosaraju's: two DFS passes — one on original graph, one on reversed. Both O(V+E). SCCs collapse a directed graph into a DAG — useful for condensation problems.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/critical-connections-in-a-network/" target="_blank">1192 · Critical Connections (Bridges)</a>
+            <a class="prob hard" href="https://leetcode.com/problems/number-of-good-paths/" target="_blank">2421 · Number of Good Paths</a>
+            <span class="prob special">GFG: Kosaraju's SCC algorithm</span>
+            <span class="prob special">GFG: Tarjan's SCC algorithm</span>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Revision: pattern classification drill</div>
+          <div class="pattern-desc">For each problem below, before reading any solution: name the pattern, state whether BFS or DFS, and write the key data structure. This is the graph equivalent of the DP identification drill.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/pacific-atlantic-water-flow/" target="_blank">417 · Pacific Atlantic Water Flow</a>
+            <a class="prob hard" href="https://leetcode.com/problems/reconstruct-itinerary/" target="_blank">332 · Reconstruct Itinerary</a>
+            <a class="prob hard" href="https://leetcode.com/problems/swim-in-rising-water/" target="_blank">778 · Swim in Rising Water</a>
+            <a class="prob hard" href="https://leetcode.com/problems/bus-routes/" target="_blank">815 · Bus Routes</a>
+          </div>
+        </div>
+        <div class="insight">By Day 6: given any graph problem, you should immediately identify — directed or undirected? Weighted or not? Reachability, shortest path, connectivity, or ordering? Those four questions determine which of the 8 patterns applies.</div>
+      </div>
+    </div>
+
+  </div><!-- /sec-graph -->
+
+
+  <!-- ══ GREEDY ══ -->
+  <div class="section" id="sec-greedy">
+    <h1>Greedy algorithms — 4 day plan</h1>
+    <p class="subtitle">7 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <!-- GREEDY DAY 1 -->
+    <div class="day-card" id="gr1">
+      <div class="day-header" onclick="toggle('gr1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1</span>
+        <span class="day-title">Interval scheduling + sorting-based greedy</span>
+        <span class="day-sub">Foundation day — highest interview freq</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — Interval scheduling (sort by end time)</div>
+          <div class="pattern-desc">The classic greedy template: sort intervals by end time, greedily pick the earliest-ending non-overlapping interval. Maximises the number of intervals selected. Variations sort by start time or require tracking overlap count — Meeting Rooms II needs a min-heap, not just sorting.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/non-overlapping-intervals/" target="_blank">435 · Non-overlapping Intervals</a>
+            <a class="prob easy" href="https://leetcode.com/problems/meeting-rooms/" target="_blank">252 · Meeting Rooms</a>
+            <a class="prob med" href="https://leetcode.com/problems/meeting-rooms-ii/" target="_blank">253 · Meeting Rooms II</a>
+            <a class="prob med" href="https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/" target="_blank">452 · Min Arrows Burst Balloons</a>
+            <a class="prob hard" href="https://leetcode.com/problems/employee-free-time/" target="_blank">759 · Employee Free Time</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Sorting-based greedy (custom comparator)</div>
+          <div class="pattern-desc">The greedy choice is made by sorting with a non-obvious comparator. Largest Number sorts by string concatenation order. Task scheduler sorts by frequency. The hard part is proving your sort order is globally optimal — be ready to justify in interviews.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/largest-number/" target="_blank">179 · Largest Number</a>
+            <a class="prob med" href="https://leetcode.com/problems/task-scheduler/" target="_blank">621 · Task Scheduler</a>
+            <a class="prob med" href="https://leetcode.com/problems/reorganize-string/" target="_blank">767 · Reorganize String</a>
+            <a class="prob med" href="https://leetcode.com/problems/queue-reconstruction-by-height/" target="_blank">406 · Queue Reconstruction by Height</a>
+          </div>
+        </div>
+        <div class="insight">Key insight: greedy works when a locally optimal choice at each step leads to a globally optimal solution. The proof is usually by exchange argument — assume a better solution exists, show swapping to your greedy choice doesn't make it worse.</div>
+      </div>
+    </div>
+
+    <!-- GREEDY DAY 2 -->
+    <div class="day-card" id="gr2">
+      <div class="day-header" onclick="toggle('gr2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2</span>
+        <span class="day-title">Greedy on arrays — jumps, candies, gas</span>
+        <span class="day-sub">Classic interview problems</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — Range / reach greedy (jump game family)</div>
+          <div class="pattern-desc">Track the maximum reachable index as you scan left to right. At each position, update the furthest you can reach. If current index exceeds max reach, you're stuck. Jump Game II extends this to counting minimum jumps by tracking the current "frontier".</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/jump-game/" target="_blank">55 · Jump Game</a>
+            <a class="prob med" href="https://leetcode.com/problems/jump-game-ii/" target="_blank">45 · Jump Game II</a>
+            <a class="prob hard" href="https://leetcode.com/problems/jump-game-vii/" target="_blank">1871 · Jump Game VII</a>
+            <a class="prob med" href="https://leetcode.com/problems/video-stitching/" target="_blank">1024 · Video Stitching</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Two-pass greedy (left-right scan)</div>
+          <div class="pattern-desc">Make one greedy pass left-to-right, then another right-to-left, combining both results. Candy is the textbook example. Trapping Rain Water also fits this shape. The insight: one pass can only satisfy one direction of constraint.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/candy/" target="_blank">135 · Candy</a>
+            <a class="prob med" href="https://leetcode.com/problems/trapping-rain-water/" target="_blank">42 · Trapping Rain Water</a>
+            <a class="prob med" href="https://leetcode.com/problems/gas-station/" target="_blank">134 · Gas Station</a>
+            <a class="prob med" href="https://leetcode.com/problems/product-of-array-except-self/" target="_blank">238 · Product Except Self</a>
+          </div>
+        </div>
+        <div class="insight">Gas Station is a beautiful greedy: if total gas ≥ total cost, a solution always exists. Start from the first position after a failure — this single-pass observation is what makes the O(n) solution non-obvious.</div>
+      </div>
+    </div>
+
+    <!-- GREEDY DAY 3 -->
+    <div class="day-card" id="gr3">
+      <div class="day-header" onclick="toggle('gr3')">
+        <span class="day-badge" style="background:#EEEDFE;color:#534AB7;border-color:#AFA9EC">Day 3</span>
+        <span class="day-title">Greedy with heap + string greedy</span>
+        <span class="day-sub">Where greedy meets data structures</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 5 — Greedy + heap (always process the extreme)</div>
+          <div class="pattern-desc">Use a max or min heap to always greedily pick the current best option. IPO, Find Median from Data Stream, and meeting room variants all use heaps to maintain the greedy choice efficiently as the input evolves.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/ipo/" target="_blank">502 · IPO</a>
+            <a class="prob hard" href="https://leetcode.com/problems/find-median-from-data-stream/" target="_blank">295 · Find Median from Data Stream</a>
+            <a class="prob hard" href="https://leetcode.com/problems/minimum-cost-to-hire-k-workers/" target="_blank">857 · Min Cost to Hire K Workers</a>
+            <a class="prob med" href="https://leetcode.com/problems/kth-largest-element-in-a-stream/" target="_blank">703 · Kth Largest in Stream</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 6 — String greedy (remove / construct greedily)</div>
+          <div class="pattern-desc">Build or reduce a string by making locally optimal character choices. Remove K Digits uses a monotonic stack to greedily maintain the smallest result. Greedy string problems often combine with stacks or two-pointer scanning.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/remove-k-digits/" target="_blank">402 · Remove K Digits</a>
+            <a class="prob med" href="https://leetcode.com/problems/minimum-number-of-steps-to-make-two-strings-anagram/" target="_blank">1347 · Steps to Make Anagram</a>
+            <a class="prob med" href="https://leetcode.com/problems/partition-labels/" target="_blank">763 · Partition Labels</a>
+            <a class="prob hard" href="https://leetcode.com/problems/create-maximum-number/" target="_blank">321 · Create Maximum Number</a>
+            <a class="prob med" href="https://leetcode.com/problems/monotone-increasing-digits/" target="_blank">738 · Monotone Increasing Digits</a>
+          </div>
+        </div>
+        <div class="insight">Partition Labels is a disguised interval problem — last occurrence of each character defines its interval, then merge overlapping intervals greedily. Recognising the disguise is the whole problem.</div>
+      </div>
+    </div>
+
+    <!-- GREEDY DAY 4 -->
+    <div class="day-card" id="gr4">
+      <div class="day-header" onclick="toggle('gr4')">
+        <span class="day-badge" style="background:#FAECE7;color:#993C1D;border-color:#F0997B">Day 4</span>
+        <span class="day-title">Greedy vs DP decisions + revision</span>
+        <span class="day-sub">Lock in the instinct</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 7 — Greedy correctness + when DP beats greedy</div>
+          <div class="pattern-desc">Some problems look greedy but require DP (coin change with arbitrary denominations, 0/1 knapsack). The test: does a greedy choice ever need to be reconsidered? If yes → DP. If a locally optimal choice is always globally safe → greedy. Train this instinct by solving the same problem both ways where possible.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/assign-cookies/" target="_blank">455 · Assign Cookies</a>
+            <a class="prob med" href="https://leetcode.com/problems/lemonade-change/" target="_blank">860 · Lemonade Change</a>
+            <a class="prob hard" href="https://leetcode.com/problems/split-array-into-consecutive-subsequences/" target="_blank">659 · Split Into Consecutive Subseq</a>
+            <a class="prob hard" href="https://leetcode.com/problems/hand-of-straights/" target="_blank">846 · Hand of Straights</a>
+            <a class="prob hard" href="https://leetcode.com/problems/minimum-number-of-refueling-stops/" target="_blank">871 · Min Refueling Stops</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">The greedy checklist (use before every problem)</div>
+          <div class="pattern-desc">1. Can I sort the input to make the greedy choice obvious? 2. Is there a "always take the current best" argument? 3. Can I prove by exchange argument that my choice never loses? 4. If not — switch to DP. If yes to all three — code the greedy.</div>
+        </div>
+        <div class="insight">By Day 4: you should be able to look at a new problem and within 2 minutes decide — is this greedy provable, or do I need DP? That decision speed is the interview edge. Greedy that can't be proved in your head is probably wrong.</div>
+      </div>
+    </div>
+
+  </div><!-- /sec-greedy -->
+
+
+  <!-- ══ TWO POINTERS / SLIDING WINDOW ══ -->
+  <div class="section" id="sec-tp">
+    <h1>Two pointers & sliding window — 3 day plan</h1>
+    <p class="subtitle">6 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <div class="day-card" id="tp1">
+      <div class="day-header" onclick="toggle('tp1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1</span>
+        <span class="day-title">Classic two pointers</span>
+        <span class="day-sub">Foundation day</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — Opposite-end pointers (sorted array)</div>
+          <div class="pattern-desc">Left pointer at start, right pointer at end. Move them inward based on a condition. Works on sorted arrays for pair/triplet sum problems. Two Sum II is the purest form. 3Sum adds a sort + outer loop wrapper around the same idea.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" target="_blank">167 · Two Sum II</a>
+            <a class="prob med" href="https://leetcode.com/problems/3sum/" target="_blank">15 · 3Sum</a>
+            <a class="prob med" href="https://leetcode.com/problems/3sum-closest/" target="_blank">16 · 3Sum Closest</a>
+            <a class="prob med" href="https://leetcode.com/problems/4sum/" target="_blank">18 · 4Sum</a>
+            <a class="prob easy" href="https://leetcode.com/problems/valid-palindrome/" target="_blank">125 · Valid Palindrome</a>
+            <a class="prob med" href="https://leetcode.com/problems/container-with-most-water/" target="_blank">11 · Container with Most Water</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Fast / slow pointers (Floyd's cycle)</div>
+          <div class="pattern-desc">One pointer moves 1 step, another moves 2 steps. Detects cycles, finds midpoints, and finds the k-th node from end. The slow pointer is always at the midpoint when fast reaches the end on a linear list.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/middle-of-the-linked-list/" target="_blank">876 · Middle of Linked List</a>
+            <a class="prob easy" href="https://leetcode.com/problems/linked-list-cycle/" target="_blank">141 · Linked List Cycle</a>
+            <a class="prob med" href="https://leetcode.com/problems/linked-list-cycle-ii/" target="_blank">142 · Linked List Cycle II</a>
+            <a class="prob easy" href="https://leetcode.com/problems/happy-number/" target="_blank">202 · Happy Number</a>
+          </div>
+        </div>
+        <div class="insight">Key insight: two pointers reduce O(n²) brute force to O(n) by exploiting monotonicity — moving a pointer in one direction either increases or decreases the value, so you never need to revisit.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="tp2">
+      <div class="day-header" onclick="toggle('tp2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2</span>
+        <span class="day-title">Fixed & variable sliding window</span>
+        <span class="day-sub">Most common medium pattern</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — Fixed-size sliding window</div>
+          <div class="pattern-desc">Window size k is given. Slide right by adding nums[r] and removing nums[r-k]. Max sum subarray of size k is the simplest form. Extend to averages, max, character frequency tracking.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/maximum-average-subarray-i/" target="_blank">643 · Max Average Subarray I</a>
+            <a class="prob hard" href="https://leetcode.com/problems/sliding-window-maximum/" target="_blank">239 · Sliding Window Maximum</a>
+            <a class="prob med" href="https://leetcode.com/problems/permutation-in-string/" target="_blank">567 · Permutation in String</a>
+            <a class="prob med" href="https://leetcode.com/problems/find-all-anagrams-in-a-string/" target="_blank">438 · Find All Anagrams</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Variable sliding window (shrink on violation)</div>
+          <div class="pattern-desc">Expand right pointer freely, shrink left pointer when a constraint is violated. Template: while(invalid) { remove left; left++ }. Longest substring without repeating characters is the canonical form. The constraint can be character count, sum, distinct elements — same template.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" target="_blank">3 · Longest Substring No Repeat</a>
+            <a class="prob med" href="https://leetcode.com/problems/longest-repeating-character-replacement/" target="_blank">424 · Longest Repeating Char Replace</a>
+            <a class="prob hard" href="https://leetcode.com/problems/minimum-window-substring/" target="_blank">76 · Minimum Window Substring</a>
+            <a class="prob med" href="https://leetcode.com/problems/fruit-into-baskets/" target="_blank">904 · Fruit Into Baskets</a>
+            <a class="prob med" href="https://leetcode.com/problems/subarray-product-less-than-k/" target="_blank">713 · Subarray Product &lt; K</a>
+          </div>
+        </div>
+        <div class="insight">Variable window template is always the same: expand r, update state, while(violated) shrink l, update state, record answer. Memorise this loop — the only thing that changes per problem is what "violated" means.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="tp3">
+      <div class="day-header" onclick="toggle('tp3')">
+        <span class="day-badge" style="background:#EEEDFE;color:#534AB7;border-color:#AFA9EC">Day 3</span>
+        <span class="day-title">Same-direction pointers + advanced window</span>
+        <span class="day-sub">Lock it in</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 5 — Same-direction two pointers (in-place)</div>
+          <div class="pattern-desc">Both pointers move left to right, at different speeds or conditions. Used for in-place removal, deduplication, and Dutch National Flag (3-way partition). Remove Duplicates and Move Zeroes are the entry points.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" target="_blank">26 · Remove Duplicates</a>
+            <a class="prob easy" href="https://leetcode.com/problems/move-zeroes/" target="_blank">283 · Move Zeroes</a>
+            <a class="prob med" href="https://leetcode.com/problems/sort-colors/" target="_blank">75 · Sort Colors (Dutch Flag)</a>
+            <a class="prob med" href="https://leetcode.com/problems/squares-of-a-sorted-array/" target="_blank">977 · Squares of Sorted Array</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 6 — At-most-K trick (count subarrays)</div>
+          <div class="pattern-desc">Exact(K) = AtMost(K) - AtMost(K-1). Converts "exactly K" subarray counting problems into two variable window passes. Subarrays with K Different Integers is the canonical hard problem for this.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/subarrays-with-k-different-integers/" target="_blank">992 · Subarrays with K Different</a>
+            <a class="prob med" href="https://leetcode.com/problems/count-number-of-nice-subarrays/" target="_blank">1248 · Count Nice Subarrays</a>
+            <a class="prob med" href="https://leetcode.com/problems/binary-subarrays-with-sum/" target="_blank">930 · Binary Subarrays with Sum</a>
+          </div>
+        </div>
+        <div class="insight">The AtMost(K) - AtMost(K-1) trick is one of the least-known but most powerful sliding window techniques. Once you see it, you'll spot it everywhere in "count subarrays with exactly K" problems.</div>
+      </div>
+    </div>
+  </div><!-- /sec-tp -->
+
+
+  <!-- ══ STACK & QUEUE ══ -->
+  <div class="section" id="sec-stack">
+    <h1>Stack & queue — 3 day plan</h1>
+    <p class="subtitle">5 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <div class="day-card" id="st1">
+      <div class="day-header" onclick="toggle('st1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1</span>
+        <span class="day-title">Classic stack problems</span>
+        <span class="day-sub">Foundation day</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — Balanced parentheses / stack simulation</div>
+          <div class="pattern-desc">Push opening brackets, pop and match on closing. Extended to nested structures, decode strings, and expression evaluation. The stack maintains "pending" state waiting to be resolved.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/valid-parentheses/" target="_blank">20 · Valid Parentheses</a>
+            <a class="prob med" href="https://leetcode.com/problems/decode-string/" target="_blank">394 · Decode String</a>
+            <a class="prob hard" href="https://leetcode.com/problems/basic-calculator/" target="_blank">224 · Basic Calculator</a>
+            <a class="prob hard" href="https://leetcode.com/problems/basic-calculator-ii/" target="_blank">227 · Basic Calculator II</a>
+            <a class="prob med" href="https://leetcode.com/problems/evaluate-reverse-polish-notation/" target="_blank">150 · Evaluate RPN</a>
+            <a class="prob med" href="https://leetcode.com/problems/min-stack/" target="_blank">155 · Min Stack</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Monotonic stack (next greater / smaller)</div>
+          <div class="pattern-desc">Maintain a stack that is always increasing or always decreasing. When a new element violates the property, pop and record. Next Greater Element, Daily Temperatures, and Largest Rectangle in Histogram all use this. One of the highest signal patterns for medium/hard interviews.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/daily-temperatures/" target="_blank">739 · Daily Temperatures</a>
+            <a class="prob med" href="https://leetcode.com/problems/next-greater-element-i/" target="_blank">496 · Next Greater Element I</a>
+            <a class="prob med" href="https://leetcode.com/problems/next-greater-element-ii/" target="_blank">503 · Next Greater Element II</a>
+            <a class="prob hard" href="https://leetcode.com/problems/largest-rectangle-in-histogram/" target="_blank">84 · Largest Rectangle Histogram</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximal-rectangle/" target="_blank">85 · Maximal Rectangle</a>
+            <a class="prob hard" href="https://leetcode.com/problems/trapping-rain-water/" target="_blank">42 · Trapping Rain Water</a>
+          </div>
+        </div>
+        <div class="insight">Monotonic stack insight: when you pop an element, you've found the answer for that element (its next greater/smaller). The stack never needs to be fully traversed — each element is pushed and popped at most once, giving O(n).</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="st2">
+      <div class="day-header" onclick="toggle('st2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2</span>
+        <span class="day-title">Monotonic deque + queue-based problems</span>
+        <span class="day-sub">Sliding window max, BFS with queues</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — Monotonic deque (sliding window max/min)</div>
+          <div class="pattern-desc">A deque that maintains the max (or min) of a sliding window in O(1) per step. Add to back (remove smaller elements first), remove from front if outside window. Sliding Window Maximum is the canonical problem.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/sliding-window-maximum/" target="_blank">239 · Sliding Window Maximum</a>
+            <a class="prob hard" href="https://leetcode.com/problems/jump-game-vi/" target="_blank">1696 · Jump Game VI</a>
+            <a class="prob hard" href="https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/" target="_blank">862 · Shortest Subarray Sum ≥ K</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Queue simulation + design problems</div>
+          <div class="pattern-desc">Implement stack using queues, implement queue using stacks — classic design problems that test understanding of both data structures. Also includes circular queue and task scheduling simulations.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/implement-stack-using-queues/" target="_blank">225 · Stack using Queues</a>
+            <a class="prob easy" href="https://leetcode.com/problems/implement-queue-using-stacks/" target="_blank">232 · Queue using Stacks</a>
+            <a class="prob med" href="https://leetcode.com/problems/design-circular-queue/" target="_blank">622 · Design Circular Queue</a>
+            <a class="prob med" href="https://leetcode.com/problems/task-scheduler/" target="_blank">621 · Task Scheduler</a>
+          </div>
+        </div>
+        <div class="insight">Monotonic deque is the deque equivalent of monotonic stack — it just adds the constraint that elements outside the window are also evicted from the front. Once you see the pattern, it's the same O(n) amortized logic.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="st3">
+      <div class="day-header" onclick="toggle('st3')">
+        <span class="day-badge" style="background:#EEEDFE;color:#534AB7;border-color:#AFA9EC">Day 3</span>
+        <span class="day-title">Stack + other patterns combined</span>
+        <span class="day-sub">Where stack meets DP and greedy</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 5 — Stack + greedy / DP hybrid</div>
+          <div class="pattern-desc">Remove K Digits uses a monotonic stack greedily. Largest Rectangle uses stack + area calculation. Some problems combine stack-maintained state with a DP recurrence. These are the hardest stack problems — if stuck, ask: what invariant does my stack maintain?</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/remove-k-digits/" target="_blank">402 · Remove K Digits</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximum-width-ramp/" target="_blank">962 · Maximum Width Ramp</a>
+            <a class="prob hard" href="https://leetcode.com/problems/sum-of-subarray-minimums/" target="_blank">907 · Sum of Subarray Minimums</a>
+            <a class="prob hard" href="https://leetcode.com/problems/number-of-visible-people-in-a-queue/" target="_blank">1944 · Visible People in Queue</a>
+          </div>
+        </div>
+        <div class="insight">By Day 3: for any problem involving "next greater", "nearest smaller", histogram areas, or expression parsing — your first instinct should be stack. That reflex alone will unlock a large chunk of hard problems.</div>
+      </div>
+    </div>
+  </div><!-- /sec-stack -->
+
+
+  <!-- ══ BACKTRACKING ══ -->
+  <div class="section" id="sec-bt">
+    <h1>Backtracking — 3 day plan</h1>
+    <p class="subtitle">5 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <div class="day-card" id="bt1">
+      <div class="day-header" onclick="toggle('bt1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1</span>
+        <span class="day-title">Subsets + combinations</span>
+        <span class="day-sub">Foundation day</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — Subsets (power set)</div>
+          <div class="pattern-desc">At each element, choose to include or exclude. Generates 2ⁿ subsets. Template: for loop starting at `start`, add element, recurse with start+1, remove element. Subsets II adds deduplication by skipping duplicates after sorting.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/subsets/" target="_blank">78 · Subsets</a>
+            <a class="prob med" href="https://leetcode.com/problems/subsets-ii/" target="_blank">90 · Subsets II</a>
+            <a class="prob med" href="https://leetcode.com/problems/combination-sum/" target="_blank">39 · Combination Sum</a>
+            <a class="prob med" href="https://leetcode.com/problems/combination-sum-ii/" target="_blank">40 · Combination Sum II</a>
+            <a class="prob med" href="https://leetcode.com/problems/combination-sum-iii/" target="_blank">216 · Combination Sum III</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Permutations</div>
+          <div class="pattern-desc">Unlike subsets, order matters and all elements must be used. Use a visited array or swap-in-place. Permutations II deduplicates by sorting + skipping used duplicates. Time complexity is O(n × n!) — state this upfront.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/permutations/" target="_blank">46 · Permutations</a>
+            <a class="prob med" href="https://leetcode.com/problems/permutations-ii/" target="_blank">47 · Permutations II</a>
+            <a class="prob med" href="https://leetcode.com/problems/next-permutation/" target="_blank">31 · Next Permutation</a>
+            <a class="prob hard" href="https://leetcode.com/problems/permutation-sequence/" target="_blank">60 · Permutation Sequence</a>
+          </div>
+        </div>
+        <div class="insight">Key insight: the only structural difference between subsets and permutations is the loop start index. Subsets pass start+1 to avoid reuse; permutations pass 0 with a visited array to allow all positions.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="bt2">
+      <div class="day-header" onclick="toggle('bt2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2</span>
+        <span class="day-title">Grid backtracking + constraint satisfaction</span>
+        <span class="day-sub">High interview frequency</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — Grid / matrix backtracking</div>
+          <div class="pattern-desc">DFS on a 2D grid with visited marking + undo. Word Search is the canonical example. Mark cell as visited before recursing, unmark after returning. Crucial: the undo step is what makes it backtracking, not just DFS.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/word-search/" target="_blank">79 · Word Search</a>
+            <a class="prob hard" href="https://leetcode.com/problems/word-search-ii/" target="_blank">212 · Word Search II</a>
+            <a class="prob med" href="https://leetcode.com/problems/path-with-maximum-gold/" target="_blank">1219 · Path with Maximum Gold</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Constraint satisfaction (N-Queens, Sudoku)</div>
+          <div class="pattern-desc">Place elements one by one with hard constraints. Prune aggressively — check constraint validity before recursing, not after. N-Queens uses row/column/diagonal sets for O(1) validity checks. Sudoku Solver uses the same principle per box/row/col.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/n-queens/" target="_blank">51 · N-Queens</a>
+            <a class="prob hard" href="https://leetcode.com/problems/n-queens-ii/" target="_blank">52 · N-Queens II</a>
+            <a class="prob hard" href="https://leetcode.com/problems/sudoku-solver/" target="_blank">37 · Sudoku Solver</a>
+          </div>
+        </div>
+        <div class="insight">Pruning is everything in backtracking. A slow backtracking solution prunes after the fact. A fast one checks constraints before recursing. Every constraint check that avoids a branch cuts the search tree exponentially.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="bt3">
+      <div class="day-header" onclick="toggle('bt3')">
+        <span class="day-badge" style="background:#EEEDFE;color:#534AB7;border-color:#AFA9EC">Day 3</span>
+        <span class="day-title">String / expression backtracking + revision</span>
+        <span class="day-sub">Lock it in</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 5 — String generation / partitioning backtracking</div>
+          <div class="pattern-desc">Generate all valid strings or partition a string satisfying some rule. Generate Parentheses tracks open/close counts. Palindrome Partitioning checks each prefix before recursing. Letter Combinations maps digits to characters.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/generate-parentheses/" target="_blank">22 · Generate Parentheses</a>
+            <a class="prob med" href="https://leetcode.com/problems/palindrome-partitioning/" target="_blank">131 · Palindrome Partitioning</a>
+            <a class="prob med" href="https://leetcode.com/problems/letter-combinations-of-a-phone-number/" target="_blank">17 · Letter Combinations</a>
+            <a class="prob hard" href="https://leetcode.com/problems/expression-add-operators/" target="_blank">282 · Expression Add Operators</a>
+            <a class="prob med" href="https://leetcode.com/problems/restore-ip-addresses/" target="_blank">93 · Restore IP Addresses</a>
+          </div>
+        </div>
+        <div class="insight">By Day 3: every backtracking problem reduces to the same skeleton — choose, explore, unchoose. The only variation is what "choose" means and what constraint triggers pruning. If you can write that skeleton from memory, you can solve any backtracking problem.</div>
+      </div>
+    </div>
+  </div><!-- /sec-bt -->
+
+
+  <!-- ══ TREES ══ -->
+  <div class="section" id="sec-tree">
+    <h1>Trees — 4 day plan</h1>
+    <p class="subtitle">7 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <div class="day-card" id="tr1">
+      <div class="day-header" onclick="toggle('tr1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1</span>
+        <span class="day-title">Tree traversals + basic properties</span>
+        <span class="day-sub">Foundation day</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — DFS traversals (pre/in/post-order)</div>
+          <div class="pattern-desc">Three recursive orderings and their iterative equivalents with an explicit stack. Inorder of BST gives sorted sequence. Preorder is natural for tree serialization. Postorder is natural for bottom-up aggregation. Know all three iteratively — interviewers ask for it.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/binary-tree-inorder-traversal/" target="_blank">94 · Inorder Traversal</a>
+            <a class="prob easy" href="https://leetcode.com/problems/binary-tree-preorder-traversal/" target="_blank">144 · Preorder Traversal</a>
+            <a class="prob easy" href="https://leetcode.com/problems/binary-tree-postorder-traversal/" target="_blank">145 · Postorder Traversal</a>
+            <a class="prob med" href="https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/" target="_blank">103 · Zigzag Level Order</a>
+            <a class="prob med" href="https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/" target="_blank">105 · Construct from Pre+Inorder</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — BFS / level-order traversal</div>
+          <div class="pattern-desc">Queue-based level-by-level traversal. Use queue size at the start of each iteration to process exactly one level. Right side view, level averages, and zigzag are all level-order BFS with a small twist.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/binary-tree-level-order-traversal/" target="_blank">102 · Level Order Traversal</a>
+            <a class="prob med" href="https://leetcode.com/problems/binary-tree-right-side-view/" target="_blank">199 · Right Side View</a>
+            <a class="prob easy" href="https://leetcode.com/problems/maximum-depth-of-binary-tree/" target="_blank">104 · Maximum Depth</a>
+            <a class="prob easy" href="https://leetcode.com/problems/symmetric-tree/" target="_blank">101 · Symmetric Tree</a>
+          </div>
+        </div>
+        <div class="insight">Every tree problem is either top-down (pass info from parent to child) or bottom-up (aggregate from children to parent). Identify which direction information flows before writing a single line of code.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="tr2">
+      <div class="day-header" onclick="toggle('tr2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2</span>
+        <span class="day-title">BST patterns + LCA</span>
+        <span class="day-sub">High interview frequency</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — BST operations (search, insert, delete, validate)</div>
+          <div class="pattern-desc">BST property: left subtree < root < right subtree. Inorder gives sorted order. Validate BST by passing min/max bounds down — not just checking immediate children. Delete is the trickiest: handle 0/1/2 children cases.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/search-in-a-binary-search-tree/" target="_blank">700 · Search in BST</a>
+            <a class="prob med" href="https://leetcode.com/problems/validate-binary-search-tree/" target="_blank">98 · Validate BST</a>
+            <a class="prob med" href="https://leetcode.com/problems/insert-into-a-binary-search-tree/" target="_blank">701 · Insert into BST</a>
+            <a class="prob med" href="https://leetcode.com/problems/delete-node-in-a-bst/" target="_blank">450 · Delete Node in BST</a>
+            <a class="prob med" href="https://leetcode.com/problems/kth-smallest-element-in-a-bst/" target="_blank">230 · Kth Smallest in BST</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Lowest Common Ancestor (LCA)</div>
+          <div class="pattern-desc">For BST: navigate left/right based on values. For general binary tree: if both targets are in different subtrees, current node is LCA. Post-order DFS — return non-null from left or right, or current node if both found.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/" target="_blank">235 · LCA of BST</a>
+            <a class="prob med" href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/" target="_blank">236 · LCA of Binary Tree</a>
+            <a class="prob hard" href="https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree-iii/" target="_blank">1650 · LCA with Parent Pointer</a>
+            <a class="prob hard" href="https://leetcode.com/problems/kth-ancestor-of-a-tree-node/" target="_blank">1483 · Kth Ancestor (Binary Lifting)</a>
+          </div>
+        </div>
+        <div class="insight">LCA is a post-order pattern in disguise. You need answers from both subtrees before deciding at the current node. Any time a problem asks about relationships between two nodes, think LCA.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="tr3">
+      <div class="day-header" onclick="toggle('tr3')">
+        <span class="day-badge" style="background:#EEEDFE;color:#534AB7;border-color:#AFA9EC">Day 3</span>
+        <span class="day-title">Tree DP + path problems</span>
+        <span class="day-sub">Where trees meet hard problems</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 5 — Tree DP (subtree aggregation)</div>
+          <div class="pattern-desc">dp defined on subtrees, computed post-order. Each node returns information about its subtree to its parent. House Robber III is the entry point — each node returns (rob_this, skip_this). Diameter and max path sum require returning the best single path upward while tracking a global max.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/house-robber-iii/" target="_blank">337 · House Robber III</a>
+            <a class="prob easy" href="https://leetcode.com/problems/diameter-of-binary-tree/" target="_blank">543 · Diameter of Binary Tree</a>
+            <a class="prob hard" href="https://leetcode.com/problems/binary-tree-maximum-path-sum/" target="_blank">124 · Max Path Sum</a>
+            <a class="prob med" href="https://leetcode.com/problems/count-good-nodes-in-binary-tree/" target="_blank">1448 · Count Good Nodes</a>
+            <a class="prob hard" href="https://leetcode.com/problems/binary-tree-cameras/" target="_blank">968 · Binary Tree Cameras</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 6 — Tree serialization + construction</div>
+          <div class="pattern-desc">Encode a tree to a string and reconstruct it. Preorder with null markers is the cleanest approach. Construction from two traversals (pre+in, post+in) uses the root-finding property of each traversal order.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/serialize-and-deserialize-binary-tree/" target="_blank">297 · Serialize / Deserialize</a>
+            <a class="prob med" href="https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/" target="_blank">105 · Build from Pre+Inorder</a>
+            <a class="prob med" href="https://leetcode.com/problems/construct-binary-tree-from-inorder-and-postorder-traversal/" target="_blank">106 · Build from In+Postorder</a>
+          </div>
+        </div>
+        <div class="insight">Max path sum is the hardest tree DP pattern — the path can go through any node and bend at any point. The trick is to return the best single-direction path to the parent while updating a global max with the full bent path at each node.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="tr4">
+      <div class="day-header" onclick="toggle('tr4')">
+        <span class="day-badge" style="background:#FAECE7;color:#993C1D;border-color:#F0997B">Day 4</span>
+        <span class="day-title">Advanced tree structures + revision</span>
+        <span class="day-sub">Lock it in</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 7 — Balanced BST + segment tree basics</div>
+          <div class="pattern-desc">Convert sorted array to balanced BST (mid as root, recurse). AVL/Red-Black internals rarely asked but concepts are fair game. Segment trees for range queries are increasingly asked at Microsoft — build, query, update.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/convert-sorted-array-to-binary-search-tree/" target="_blank">108 · Sorted Array to BST</a>
+            <a class="prob med" href="https://leetcode.com/problems/balance-a-binary-search-tree/" target="_blank">1382 · Balance a BST</a>
+            <a class="prob hard" href="https://leetcode.com/problems/range-sum-query-mutable/" target="_blank">307 · Range Sum Query Mutable</a>
+            <a class="prob hard" href="https://leetcode.com/problems/count-of-smaller-numbers-after-self/" target="_blank">315 · Count of Smaller Numbers</a>
+          </div>
+        </div>
+        <div class="insight">By Day 4: for any tree problem, identify — is it top-down or bottom-up? Does it need a global variable updated during DFS? Does it involve two nodes (LCA)? Those three questions cover 90% of tree problems.</div>
+      </div>
+    </div>
+  </div><!-- /sec-tree -->
+
+
+  <!-- ══ HEAP ══ -->
+  <div class="section" id="sec-heap">
+    <h1>Heap / priority queue — 2 day plan</h1>
+    <p class="subtitle">4 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <div class="day-card" id="hp1">
+      <div class="day-header" onclick="toggle('hp1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1</span>
+        <span class="day-title">Top-K + K-way merge</span>
+        <span class="day-sub">Foundation day</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — Top-K elements (fixed-size heap)</div>
+          <div class="pattern-desc">Maintain a min-heap of size K. For each new element, if it's larger than the heap's min, replace it. Result: heap contains the K largest elements. O(n log K) — better than sorting O(n log n) when K &lt;&lt; n. Works for frequencies, distances, sums.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/kth-largest-element-in-an-array/" target="_blank">215 · Kth Largest Element</a>
+            <a class="prob med" href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank">347 · Top K Frequent Elements</a>
+            <a class="prob med" href="https://leetcode.com/problems/top-k-frequent-words/" target="_blank">692 · Top K Frequent Words</a>
+            <a class="prob med" href="https://leetcode.com/problems/k-closest-points-to-origin/" target="_blank">973 · K Closest Points to Origin</a>
+            <a class="prob med" href="https://leetcode.com/problems/find-k-pairs-with-smallest-sums/" target="_blank">373 · K Pairs Smallest Sums</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — K-way merge</div>
+          <div class="pattern-desc">Min-heap seeded with the first element from each of K sorted lists. Always extract minimum, push the next element from the same list. O(N log K) total. Covered in merge sort but revisit here with the heap lens — it's a fundamental pattern.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank">23 · Merge K Sorted Lists</a>
+            <a class="prob hard" href="https://leetcode.com/problems/smallest-range-covering-elements-from-k-lists/" target="_blank">632 · Smallest Range from K Lists</a>
+            <a class="prob med" href="https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/" target="_blank">378 · Kth Smallest in Matrix</a>
+          </div>
+        </div>
+        <div class="insight">Key insight: whenever you need the minimum (or maximum) of a dynamic set and elements are being added/removed — that's a heap. If the set is static, sorting suffices. The heap earns its place only when the set changes over time.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="hp2">
+      <div class="day-header" onclick="toggle('hp2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2</span>
+        <span class="day-title">Two-heap pattern + scheduling</span>
+        <span class="day-sub">Hard territory</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — Two-heap pattern (median of stream)</div>
+          <div class="pattern-desc">Maintain a max-heap for the lower half and a min-heap for the upper half, kept balanced in size. Median is always the top of one or both heaps. Rebalance after each insert. This pattern is the canonical "hard heap" interview problem.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/find-median-from-data-stream/" target="_blank">295 · Find Median from Data Stream</a>
+            <a class="prob hard" href="https://leetcode.com/problems/sliding-window-median/" target="_blank">480 · Sliding Window Median</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Greedy scheduling with heap</div>
+          <div class="pattern-desc">Use a heap to always process the highest-priority task. IPO: unlock projects greedily by capital, use max-heap for profit. CPU scheduling: use min-heap for deadlines. These combine greedy logic with heap-maintained ordering.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/ipo/" target="_blank">502 · IPO</a>
+            <a class="prob hard" href="https://leetcode.com/problems/minimum-cost-to-hire-k-workers/" target="_blank">857 · Min Cost Hire K Workers</a>
+            <a class="prob hard" href="https://leetcode.com/problems/furthest-building-you-can-reach/" target="_blank">1642 · Furthest Building</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximum-performance-of-a-team/" target="_blank">1383 · Max Performance of a Team</a>
+          </div>
+        </div>
+        <div class="insight">Two-heap pattern is always the answer to "running median" or "balanced partition" problems. If you ever need the median of a dynamic set — reach for two heaps before anything else.</div>
+      </div>
+    </div>
+  </div><!-- /sec-heap -->
+
+
+  <!-- ══ LINKED LISTS ══ -->
+  <div class="section" id="sec-ll">
+    <h1>Linked lists — 2 day plan</h1>
+    <p class="subtitle">5 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <div class="day-card" id="ll1">
+      <div class="day-header" onclick="toggle('ll1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1</span>
+        <span class="day-title">Reversal + fast/slow pointers</span>
+        <span class="day-sub">Core patterns</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — In-place reversal</div>
+          <div class="pattern-desc">Three pointers: prev, curr, next. Reverse by redirecting curr.next to prev. Iterative is preferred in interviews. Reverse K Group and Reverse Between are extensions — handle the sublist boundaries carefully with dummy nodes.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/reverse-linked-list/" target="_blank">206 · Reverse Linked List</a>
+            <a class="prob med" href="https://leetcode.com/problems/reverse-linked-list-ii/" target="_blank">92 · Reverse Between</a>
+            <a class="prob hard" href="https://leetcode.com/problems/reverse-nodes-in-k-group/" target="_blank">25 · Reverse K Group</a>
+            <a class="prob med" href="https://leetcode.com/problems/swap-nodes-in-pairs/" target="_blank">24 · Swap Nodes in Pairs</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Fast / slow pointers</div>
+          <div class="pattern-desc">Cycle detection, midpoint finding, kth from end. Floyd's cycle: if fast meets slow, cycle exists; reset one pointer to head, move both one step at a time to find cycle entry. Removing Nth from end: advance fast by N, then move both until fast reaches end.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/linked-list-cycle/" target="_blank">141 · Linked List Cycle</a>
+            <a class="prob med" href="https://leetcode.com/problems/linked-list-cycle-ii/" target="_blank">142 · Cycle II (entry point)</a>
+            <a class="prob easy" href="https://leetcode.com/problems/middle-of-the-linked-list/" target="_blank">876 · Middle of Linked List</a>
+            <a class="prob med" href="https://leetcode.com/problems/remove-nth-node-from-end-of-list/" target="_blank">19 · Remove Nth from End</a>
+            <a class="prob med" href="https://leetcode.com/problems/reorder-list/" target="_blank">143 · Reorder List</a>
+          </div>
+        </div>
+        <div class="insight">Dummy node is your best friend for linked list problems. Attach a dummy before the head — it eliminates all the edge cases for inserting/deleting at the head. Always use one unless there's a specific reason not to.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="ll2">
+      <div class="day-header" onclick="toggle('ll2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2</span>
+        <span class="day-title">Merge + intersection + design</span>
+        <span class="day-sub">Lock it in</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — Merge sorted lists</div>
+          <div class="pattern-desc">Merge two sorted lists iteratively with a dummy head. Compare heads, attach smaller, advance. Merge K lists escalates to a heap or divide-and-conquer approach.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/merge-two-sorted-lists/" target="_blank">21 · Merge Two Sorted Lists</a>
+            <a class="prob hard" href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank">23 · Merge K Sorted Lists</a>
+            <a class="prob hard" href="https://leetcode.com/problems/sort-list/" target="_blank">148 · Sort List</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Intersection + palindrome</div>
+          <div class="pattern-desc">Intersection: two pointers switch lists at the end — they meet at the intersection node after traversing the same total length. Palindrome: find middle, reverse second half, compare. Restore the list after if asked.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/intersection-of-two-linked-lists/" target="_blank">160 · Intersection of Two Lists</a>
+            <a class="prob easy" href="https://leetcode.com/problems/palindrome-linked-list/" target="_blank">234 · Palindrome Linked List</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 5 — LRU / LFU cache design</div>
+          <div class="pattern-desc">LRU: doubly linked list + hashmap. O(1) get and put. The list maintains access order; the map provides O(1) node lookup. LFU adds a frequency layer — map of frequency to doubly linked lists. Classic Microsoft/Google design question.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/lru-cache/" target="_blank">146 · LRU Cache</a>
+            <a class="prob hard" href="https://leetcode.com/problems/lfu-cache/" target="_blank">460 · LFU Cache</a>
+            <a class="prob hard" href="https://leetcode.com/problems/all-oone-data-structure/" target="_blank">432 · All O'one Data Structure</a>
+          </div>
+        </div>
+        <div class="insight">LRU Cache is the most important linked list problem for Microsoft interviews. It tests both linked list manipulation and system design thinking simultaneously. Know it cold — both the approach and the O(1) complexity justification.</div>
+      </div>
+    </div>
+  </div><!-- /sec-ll -->
+
+
+  <!-- ══ TRIES ══ -->
+  <div class="section" id="sec-trie">
+    <h1>Tries — 2 day plan</h1>
+    <p class="subtitle">3 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <div class="day-card" id="ti1">
+      <div class="day-header" onclick="toggle('ti1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1</span>
+        <span class="day-title">Trie construction + prefix search</span>
+        <span class="day-sub">Foundation day</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — Implement trie + prefix/search operations</div>
+          <div class="pattern-desc">Each node has children[26] and an isEnd flag. Insert walks characters creating nodes as needed. Search walks and checks isEnd at the last character. StartsWith checks if the path exists regardless of isEnd. Build this from scratch until it's automatic — it's the base for every other trie problem.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/implement-trie-prefix-tree/" target="_blank">208 · Implement Trie</a>
+            <a class="prob med" href="https://leetcode.com/problems/design-add-and-search-words-data-structure/" target="_blank">211 · Add and Search Words</a>
+            <a class="prob med" href="https://leetcode.com/problems/search-suggestions-system/" target="_blank">1268 · Search Suggestions System</a>
+            <a class="prob med" href="https://leetcode.com/problems/replace-words/" target="_blank">648 · Replace Words</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Trie + DFS / backtracking</div>
+          <div class="pattern-desc">Combine trie traversal with DFS on a grid. Word Search II inserts all words into a trie, then DFS on the grid — prune branches when no trie prefix matches. This drops the complexity from O(words × 4^L) to O(4^L) with shared prefix pruning.</div>
+          <div class="problems">
+            <a class="prob hard" href="https://leetcode.com/problems/word-search-ii/" target="_blank">212 · Word Search II</a>
+            <a class="prob hard" href="https://leetcode.com/problems/concatenated-words/" target="_blank">472 · Concatenated Words</a>
+            <a class="prob hard" href="https://leetcode.com/problems/word-squares/" target="_blank">425 · Word Squares</a>
+          </div>
+        </div>
+        <div class="insight">Key insight: a trie is the right data structure whenever you have multiple prefix queries on a shared dictionary. Storing each word separately is O(L) per query; a trie is also O(L) but shares prefix nodes, making it O(total characters) in space rather than O(words × L).</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="ti2">
+      <div class="day-header" onclick="toggle('ti2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 2</span>
+        <span class="day-title">Bitwise trie + advanced applications</span>
+        <span class="day-sub">Hard tier — Microsoft relevant</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — Binary trie (XOR maximization)</div>
+          <div class="pattern-desc">Store integers bit by bit from MSB to LSB. To maximize XOR with a query number, greedily take the opposite bit at each level. Maximum XOR of Two Numbers is the canonical problem. Extends to range XOR queries and prefix XOR problems.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/" target="_blank">421 · Maximum XOR of Two Numbers</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximum-xor-with-an-element-from-array/" target="_blank">1707 · Max XOR with Element</a>
+            <a class="prob hard" href="https://leetcode.com/problems/sum-of-two-integers/" target="_blank">371 · Sum of Two Integers</a>
+          </div>
+        </div>
+        <div class="insight">Binary trie is the bridge between tries and bit manipulation. If you see XOR + "maximum" in the same problem, a binary trie almost certainly gives the optimal solution. It converts an O(n²) XOR comparison to O(n × 32).</div>
+      </div>
+    </div>
+  </div><!-- /sec-trie -->
+
+
+  <!-- ══ BIT MANIPULATION ══ -->
+  <div class="section" id="sec-bit">
+    <h1>Bit manipulation — 1 day plan</h1>
+    <p class="subtitle">4 patterns · All problems link to LeetCode</p>
+    <div class="legend">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px">Difficulty:</span>
+      <div class="legend-item"><div class="legend-dot" style="background:#639922"></div>Easy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div>Med</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div>Hard</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div>Action</div>
+    </div>
+
+    <div class="day-card" id="bi1">
+      <div class="day-header" onclick="toggle('bi1')">
+        <span class="day-badge" style="background:#E6F1FB;color:#185FA5;border-color:#85B7EB">Day 1 AM</span>
+        <span class="day-title">XOR tricks + bit counting</span>
+        <span class="day-sub">Morning session</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 1 — XOR properties</div>
+          <div class="pattern-desc">a XOR a = 0, a XOR 0 = a. XOR of all elements cancels duplicates — whatever remains is the element that appeared an odd number of times. Single Number and its variants are the canonical problems. Two numbers that differ: n XOR m gives 1-bits where they differ; use lowest set bit to partition into two groups.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/single-number/" target="_blank">136 · Single Number</a>
+            <a class="prob med" href="https://leetcode.com/problems/single-number-ii/" target="_blank">137 · Single Number II</a>
+            <a class="prob med" href="https://leetcode.com/problems/single-number-iii/" target="_blank">260 · Single Number III</a>
+            <a class="prob med" href="https://leetcode.com/problems/find-the-duplicate-number/" target="_blank">287 · Find the Duplicate</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 2 — Bit counting (Hamming weight + DP)</div>
+          <div class="pattern-desc">n & (n-1) clears the lowest set bit — count set bits by repeatedly applying this until n=0. Counting Bits for all numbers 0..n uses DP: dp[i] = dp[i >> 1] + (i & 1). Know Brian Kernighan's algorithm cold.</div>
+          <div class="problems">
+            <a class="prob easy" href="https://leetcode.com/problems/number-of-1-bits/" target="_blank">191 · Number of 1 Bits</a>
+            <a class="prob easy" href="https://leetcode.com/problems/counting-bits/" target="_blank">338 · Counting Bits</a>
+            <a class="prob easy" href="https://leetcode.com/problems/reverse-bits/" target="_blank">190 · Reverse Bits</a>
+            <a class="prob easy" href="https://leetcode.com/problems/power-of-two/" target="_blank">231 · Power of Two</a>
+          </div>
+        </div>
+        <div class="insight">n & (n-1) removes the lowest set bit. n & (-n) isolates the lowest set bit. These two operations solve an enormous number of bit problems. Memorise them — they're the bit equivalent of lo+hi>>1 in binary search.</div>
+      </div>
+    </div>
+
+    <div class="day-card" id="bi2">
+      <div class="day-header" onclick="toggle('bi2')">
+        <span class="day-badge" style="background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5">Day 1 PM</span>
+        <span class="day-title">Bitmask enumeration + arithmetic tricks</span>
+        <span class="day-sub">Afternoon session</span>
+        <span class="toggle-icon">▾</span>
+      </div>
+      <div class="collapse-body">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 3 — Bitmask subset enumeration</div>
+          <div class="pattern-desc">Enumerate all 2ⁿ subsets with a bitmask from 0 to (1&lt;&lt;n)-1. Check if bit i is set with (mask >> i) & 1. Enumerate all submasks of a mask with: for(sub=mask; sub>0; sub=(sub-1)&mask). Used in bitmask DP (Day 6 of graphs) and combination problems where n ≤ 20.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/subsets/" target="_blank">78 · Subsets (bitmask approach)</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximum-product-of-word-lengths/" target="_blank">318 · Max Product Word Lengths</a>
+            <a class="prob hard" href="https://leetcode.com/problems/number-of-valid-words-for-each-puzzle/" target="_blank">1178 · Valid Words for Each Puzzle</a>
+          </div>
+        </div>
+        <hr class="divider">
+        <div class="pattern-row">
+          <div class="pattern-name">Pattern 4 — Bit arithmetic (add, multiply without operators)</div>
+          <div class="pattern-desc">Add without +: XOR gives sum bits, AND shifted left gives carry; repeat until no carry. Multiply using shift-and-add. These are more about understanding binary arithmetic than production coding — still asked at Microsoft and Google.</div>
+          <div class="problems">
+            <a class="prob med" href="https://leetcode.com/problems/sum-of-two-integers/" target="_blank">371 · Sum of Two Integers</a>
+            <a class="prob med" href="https://leetcode.com/problems/multiply-strings/" target="_blank">43 · Multiply Strings</a>
+            <a class="prob med" href="https://leetcode.com/problems/missing-number/" target="_blank">268 · Missing Number</a>
+            <a class="prob hard" href="https://leetcode.com/problems/maximum-xor-of-two-numbers-in-an-array/" target="_blank">421 · Maximum XOR (revisit)</a>
+          </div>
+        </div>
+        <div class="insight">Bit manipulation is a 1-day topic for a reason — the patterns are small in number but high in surprise factor. The goal isn't depth, it's fluency with the 6 core operations: AND, OR, XOR, NOT, left shift, right shift. Everything else follows from those.</div>
+      </div>
+    </div>
+  </div><!-- /sec-bit -->
+
+</main>
+
+<script>
+  function toggle(id) {
+    document.getElementById(id).classList.toggle('collapsed');
+  }
+
+  function showSection(key) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('sec-' + key).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+</script>
+</body>
+</html>
